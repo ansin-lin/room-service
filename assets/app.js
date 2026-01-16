@@ -1,13 +1,15 @@
 /* ========= 你只要改这里 3 个值 ========= */
-const EMAILJS_PUBLIC_KEY = "PASTE_PUBLIC_KEY";
-const EMAILJS_SERVICE_ID = "PASTE_SERVICE_ID";
-const EMAILJS_TEMPLATE_ID = "PASTE_TEMPLATE_ID";
+// const EMAILJS_PUBLIC_KEY = "PASTE_PUBLIC_KEY";
+const EMAILJS_PUBLIC_KEY = "lniTbYM6QkfJCuIVy";
+// const EMAILJS_SERVICE_ID = "PASTE_SERVICE_ID";
+const EMAILJS_SERVICE_ID = "service_fy2qdce";
+// const EMAILJS_TEMPLATE_ID = "PASTE_TEMPLATE_ID";
+const EMAILJS_TEMPLATE_ID = "template_7tbnnrh";
 
 /* ========= 公共工具 ========= */
 function qs(id){ return document.getElementById(id); }
 function getRoomFromUrl(){
   const u = new URL(location.href);
-  console.log("URL room param:", u.searchParams.get("room"));
   return (u.searchParams.get("room") || "").trim();
 }
 function setRoomToInputs(room){
@@ -18,7 +20,7 @@ function fmtTimeJP(){
   return new Date().toLocaleString("ja-JP");
 }
 function escapeText(s){
-  return String(s ?? "").replace(/\s+/g, " ").trim();
+  return String(s ?? "").replace(/\r/g, "").trim();
 }
 
 /* ========= EmailJS 初始化 ========= */
@@ -33,83 +35,46 @@ function makeNoticeId(room) {
   return `${room}_${sec}`;
 }
 
-/* ========= PDF：样例同款“字段：值”逐行 ========= */
-function generatePdfLikeNotice({ title, lines, footerLines = [] }) {
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF({ unit: "pt", format: "a4" });
-
-  const W = 595, H = 842;
-  const margin = 40;
-
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(14);
-  doc.text(title, margin, 60);
-
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(11);
-
-  let y = 90;
-  const lineGap = 16;
-  const maxWidth = W - margin * 2;
-
-  for (const [k, v] of lines) {
-    const text = `${k}：${v ?? ""}`;
-    const wrapped = doc.splitTextToSize(text, maxWidth);
-    doc.text(wrapped, margin, y);
-    y += wrapped.length * lineGap;
-
-    if (y > H - 120) {
-      doc.addPage();
-      y = 60;
-    }
-  }
-
-  if (footerLines.length) {
-    y += 10;
-    doc.setDrawColor(200);
-    doc.line(margin, y, W - margin, y);
-    y += 18;
-
-    for (const t of footerLines) {
-      const wrapped = doc.splitTextToSize(t, maxWidth);
-      doc.text(wrapped, margin, y);
-      y += wrapped.length * lineGap;
-
-      if (y > H - 80) {
-        doc.addPage();
-        y = 60;
-      }
-    }
-  }
-
-  return doc.output("datauristring");
-}
-
-/* ========= 邮件发送（带 Variable Attachment） ========= */
-async function sendPdfByEmail({ room, type, pdfDataUrl, filename, extraText }) {
+/* ========= 邮件发送 ========= */
+async function sendEmail(params) {
   if (EMAILJS_PUBLIC_KEY.includes("PASTE_") ||
       EMAILJS_SERVICE_ID.includes("PASTE_") ||
       EMAILJS_TEMPLATE_ID.includes("PASTE_")) {
     throw new Error("请先在 assets/app.js 填入 EmailJS 的 PUBLIC_KEY / SERVICE_ID / TEMPLATE_ID");
   }
-
   initEmailJS();
-
-  // 关键：pdf_content 要和 EmailJS 模板附件的 “Parameter name” 一致
-  const params = {
-    room: room || "-",
-    type: type || "-",
-    time: fmtTimeJP(),
-    filename: filename || `room_${room || "NA"}_${Date.now()}.pdf`,
-    pdf_content: pdfDataUrl,
-    extra: extraText || ""
-  };
-
   return await window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, params);
 }
 
-/* ========= 页面逻辑：提交按钮（支持 transform） ========= */
-async function handleSubmit({ formId, type, docTitle, filenamePrefix, fieldMap, footerMode="default" }) {
+/* ========= 把字段拼成邮件正文（样例字段清单风格） ========= */
+function buildMailContent({ title, lines }) {
+  const ua = navigator.userAgent;
+  const ip = "-"; // 纯静态无法可靠获取公网IP（除非调用外部IP API或后端）
+
+  const parts = [];
+  parts.push(title);
+  parts.push("");
+  for (const [k, v] of lines) {
+    parts.push(`${k}：${v ?? ""}`);
+  }
+  parts.push("");
+  parts.push("------------------------------------------------------------------------");
+  parts.push(`IP：${ip}`);
+  parts.push(`ユーザーエージェント：${ua}`);
+  parts.push("------------------------------------------------------------------------");
+
+  return parts.join("\n");
+}
+
+/* ========= 提交处理 ========= */
+/**
+ * 说明：
+ * - 不再生成 PDF、不再发送附件
+ * - 将字段清单作为邮件正文发送
+ *
+ * EmailJS 模板正文里请使用变量：{{mail_content}}
+ */
+async function handleSubmit({ formId, type, mailTitle, fieldMap }) {
   const form = qs(formId);
   const btn = form.querySelector('button[type="submit"]');
   const status = form.querySelector('[data-status]');
@@ -139,35 +104,19 @@ async function handleSubmit({ formId, type, docTitle, filenamePrefix, fieldMap, 
 
   btn.disabled = true;
   btn.textContent = "提交中…";
-  status.textContent = "正在生成 PDF 并发送邮件…";
+  status.textContent = "正在发送邮件…";
 
   try {
-    const ua = navigator.userAgent;
-    const ip = "-"; // 纯静态无法可靠获取公网IP（除非调用外部IP API或后端）
+    const mail_content = buildMailContent({ title: mailTitle, lines });
 
-    const footerLines = [
-      "------------------------------------------------------------------------",
-      `IP：${ip}`,
-      `ユーザーエージェント：${ua}`,
-      "------------------------------------------------------------------------"
-    ];
+    const params = {
+      room: room || "-",
+      type: type || "-",
+      time: fmtTimeJP(),
+      mail_content
+    };
 
-    // 报修页我们也做同样“通知”风格
-    const pdfDataUrl = generatePdfLikeNotice({
-      title: docTitle,
-      lines,
-      footerLines
-    });
-
-    const filename = `${filenamePrefix || type}_room_${room}_${new Date().toISOString().slice(0,10)}.pdf`;
-
-    await sendPdfByEmail({
-      room,
-      type,
-      pdfDataUrl,
-      filename,
-      extraText: "请查看附件 PDF。"
-    });
+    await sendEmail(params);
 
     status.textContent = "✅ 提交成功，我们已收到。";
     form.reset();
@@ -178,7 +127,7 @@ async function handleSubmit({ formId, type, docTitle, filenamePrefix, fieldMap, 
     alert(`发送失败：${e.message || e}`);
   } finally {
     btn.disabled = false;
-    btn.textContent = "提交并发送PDF到公司邮箱";
+    btn.textContent = "提交并发送到公司邮箱";
   }
 }
 

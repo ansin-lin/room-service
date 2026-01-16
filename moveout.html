@@ -14,7 +14,7 @@
       </div>
 
       <h1>解約申込み（退租）</h1>
-      <div class="small">提交后会生成 PDF（样例同款字段格式）并发送到公司邮箱。</div>
+      <div class="small">提交后会将内容按“样例字段清单”直接发送到公司邮箱（无附件）。</div>
 
       <form id="moveoutForm">
         <h2>基本情報</h2>
@@ -159,7 +159,7 @@
         <h2>ご意見・ご質問</h2>
         <textarea id="comment" placeholder="例如：立会い希望、鍵返却、精算について等"></textarea>
 
-        <button class="btn" type="submit">提交并发送PDF到公司邮箱</button>
+        <button class="btn" type="submit">提交并发送到公司邮箱</button>
         <div class="small" data-status></div>
       </form>
     </div>
@@ -168,9 +168,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-
-  <script src="assets/app.js"></script>
+<script src="assets/app.js"></script>
   <script>
     bootCommon();
 
@@ -184,8 +182,7 @@
       handleSubmit({
         formId: "moveoutForm",
         type: "解約申込み",
-        docTitle: "ansin解約申込みがありました（入居者）",
-        filenamePrefix: "ansin_解約通知",
+        mailTitle: "ansin解約申込みがありました（入居者）",
         fieldMap: [
           { label: "ID", sel: 'input[name="room"]', required: true, transform: (v)=> makeNoticeId(v) },
 
