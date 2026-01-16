@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>解約申込み（退租）</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="row">
+        <a class="btn ghost" data-keep-room href="index.html">← 返回首页</a>
+      </div>
+
+      <h1>解約申込み（退租）</h1>
+      <div class="small">提交后会生成 PDF（样例同款字段格式）并发送到公司邮箱。</div>
+
+      <form id="moveoutForm">
+        <h2>基本情報</h2>
+        <div class="grid two">
+          <div>
+            <label>物件名（必填）</label>
+            <input id="bukken" placeholder="例如：ルミエール西台" />
+          </div>
+          <div>
+            <label>号室（房间号，必填）</label>
+            <input name="room" placeholder="例如 403" />
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div>
+            <label>その他解約対象（必填）</label>
+            <select id="other_kaiyaku">
+              <option value="部屋のみ解約">部屋のみ解約</option>
+              <option value="部屋＋駐車場も解約">部屋＋駐車場も解約</option>
+              <option value="その他">その他</option>
+            </select>
+          </div>
+          <div>
+            <label>その他解約対象（詳細・可选）</label>
+            <input id="other_kaiyaku_detail" placeholder="例如：駐輪場も解約 など" />
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div>
+            <label>ご契約者様氏名(法人名)（必填）</label>
+            <input id="name" placeholder="例如：山田 太郎 / 株式会社〇〇" />
+          </div>
+          <div>
+            <label>フリガナ（必填）</label>
+            <input id="furigana" placeholder="例如：ヤマダ タロウ" />
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div>
+            <label>電話番号（必填）</label>
+            <input id="tel" placeholder="例如：090-xxxx-xxxx" />
+          </div>
+          <div>
+            <label>メールアドレス（必填）</label>
+            <input id="email" type="email" placeholder="例如：example@mail.com" />
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div>
+            <label>折返し希望（必填）</label>
+            <select id="callback">
+              <option value="メール優先">メール優先</option>
+              <option value="電話優先">電話優先</option>
+            </select>
+          </div>
+          <div>
+            <label>解約理由（必填）</label>
+            <select id="reason">
+              <option value="転勤">転勤</option>
+              <option value="引越し">引越し</option>
+              <option value="同居">同居</option>
+              <option value="更新せず">更新せず</option>
+              <option value="その他">その他</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label>その他解約理由（可选）</label>
+          <textarea id="reason_other" placeholder="例如：具体原因、补充说明等"></textarea>
+        </div>
+
+        <h2>日程</h2>
+        <div class="grid two">
+          <div>
+            <label>解約日（必填）</label>
+            <input id="kaiyaku_date" type="date" />
+          </div>
+          <div>
+            <label>退去予定日(引越し予定日)（必填）</label>
+            <input id="taikyo_date" type="date" />
+          </div>
+        </div>
+
+        <h2>移転先（退去后地址）</h2>
+        <div class="grid two">
+          <div>
+            <label>移転先郵便番号（必填）</label>
+            <input id="move_zip" placeholder="例如：123-4567" />
+          </div>
+          <div>
+            <label>移転先住所（必填）</label>
+            <input id="move_addr" placeholder="例如：東京都〇〇区〇〇…" />
+          </div>
+        </div>
+        <div>
+          <label>移転先建物名・部屋番号（必填）</label>
+          <input id="move_building" placeholder="例如：〇〇マンション 101" />
+        </div>
+
+        <h2>ご精算口座（返金/清算用）</h2>
+        <div class="grid two">
+          <div>
+            <label>ご精算銀行名（必填）</label>
+            <input id="bank" placeholder="例如：みずほ銀行" />
+          </div>
+          <div>
+            <label>支店名（必填）</label>
+            <input id="branch" placeholder="例如：新宿支店" />
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div>
+            <label>口座名義（必填）</label>
+            <input id="acc_name" placeholder="例如：山田 太郎" />
+          </div>
+          <div>
+            <label>フリガナ（口座名義・必填）</label>
+            <input id="acc_furi" placeholder="例如：ヤマダ タロウ" />
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div>
+            <label>口座種別（必填）</label>
+            <select id="acc_type">
+              <option value="普通">普通</option>
+              <option value="当座">当座</option>
+            </select>
+          </div>
+          <div>
+            <label>口座番号（必填）</label>
+            <input id="acc_no" placeholder="例如：1234567" />
+          </div>
+        </div>
+
+        <h2>ご意見・ご質問</h2>
+        <textarea id="comment" placeholder="例如：立会い希望、鍵返却、精算について等"></textarea>
+
+        <button class="btn" type="submit">提交并发送PDF到公司邮箱</button>
+        <div class="small" data-status></div>
+      </form>
+    </div>
+
+    <div class="footer">© 房间服务</div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+  <script src="assets/app.js"></script>
+  <script>
+    bootCommon();
+
+    const defaultBukken = "（ここに物件名を設定）";
+    const bukkenEl = document.getElementById("bukken");
+    if (!bukkenEl.value) bukkenEl.value = defaultBukken;
+
+    document.getElementById("moveoutForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      handleSubmit({
+        formId: "moveoutForm",
+        type: "解約申込み",
+        docTitle: "ansin解約申込みがありました（入居者）",
+        filenamePrefix: "ansin_解約通知",
+        fieldMap: [
+          { label: "ID", sel: 'input[name="room"]', required: true, transform: (v)=> makeNoticeId(v) },
+
+          { label: "物件名", sel: "#bukken", required: true },
+          { label: "号室", sel: 'input[name="room"]', required: true },
+
+          { label: "その他解約対象", sel: "#other_kaiyaku", required: true },
+          { label: "その他解約対象（詳細）", sel: "#other_kaiyaku_detail", required: false },
+
+          { label: "ご契約者様氏名(法人名)", sel: "#name", required: true },
+          { label: "フリガナ", sel: "#furigana", required: true },
+
+          { label: "電話番号", sel: "#tel", required: true },
+          { label: "メールアドレス", sel: "#email", required: true },
+
+          { label: "折返し希望", sel: "#callback", required: true },
+
+          { label: "解約日", sel: "#kaiyaku_date", required: true },
+          { label: "退去予定日(引越し予定日)", sel: "#taikyo_date", required: true },
+
+          { label: "解約理由", sel: "#reason", required: true },
+          { label: "その他解約理由", sel: "#reason_other", required: false },
+
+          { label: "移転先郵便番号", sel: "#move_zip", required: true },
+          { label: "移転先住所", sel: "#move_addr", required: true },
+          { label: "移転先建物名・部屋番号", sel: "#move_building", required: true },
+
+          { label: "ご精算銀行名", sel: "#bank", required: true },
+          { label: "支店名", sel: "#branch", required: true },
+
+          { label: "口座名義", sel: "#acc_name", required: true },
+          { label: "フリガナ（口座名義）", sel: "#acc_furi", required: true },
+
+          { label: "口座種別", sel: "#acc_type", required: true },
+          { label: "口座番号", sel: "#acc_no", required: true },
+
+          { label: "ご意見・ご質問", sel: "#comment", required: false }
+        ]
+      });
+    });
+  </script>
+</body>
+</html>

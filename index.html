@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>房间服务入口</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>房间服务入口</h1>
+      <div class="notice small">
+        扫码进入后会自动识别房间号（URL 参数 room）。你也可以手动修改。
+      </div>
+
+      <h2>房间号</h2>
+      <div class="grid two">
+        <div>
+          <label>房间号（必填）</label>
+          <input name="room" id="roomHome" placeholder="例如 301" />
+          <div class="small">二维码示例：<span class="badge">?room=301</span></div>
+        </div>
+        <div>
+          <label>快捷操作</label>
+          <a class="btn" data-keep-room href="moveout.html">退租（解約申込み）</a>
+          <a class="btn blue" data-keep-room href="repair.html">报修（設備故障連絡）</a>
+        </div>
+      </div>
+
+      <hr />
+      <div class="small">
+        紧急情况（漏水/火灾/燃气等）请优先电话联系管理员。<br/>
+        表单提交后会生成 PDF 并邮件发送到公司邮箱。
+      </div>
+    </div>
+
+    <div class="footer">© 房间服务</div>
+  </div>
+
+  <script src="assets/app.js"></script>
+  <script>
+    bootCommon();
+    const roomInput = document.getElementById("roomHome");
+    const links = document.querySelectorAll("a[data-keep-room]");
+    roomInput.addEventListener("input", () => {
+      const room = roomInput.value.trim();
+      links.forEach(a => {
+        const u = new URL(a.getAttribute("href"), location.origin + location.pathname);
+        if (room) u.searchParams.set("room", room);
+        a.setAttribute("href", u.pathname + u.search);
+      });
+    });
+  </script>
+</body>
+</html>

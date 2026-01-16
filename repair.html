@@ -1,0 +1,191 @@
+\
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>設備故障連絡（报修）</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="row">
+        <a class="btn ghost" data-keep-room href="index.html">← 返回首页</a>
+      </div>
+
+      <h1>設備故障連絡（报修）</h1>
+      <div class="small">提交后会生成 PDF（和解约同风格的“通知清单”）并发送到公司邮箱。</div>
+
+      <form id="repairForm">
+        <h2>基本情報</h2>
+        <div class="grid two">
+          <div>
+            <label>物件名（必填）</label>
+            <input id="rbukken" placeholder="例如：ルミエール西台" />
+          </div>
+          <div>
+            <label>号室（房间号，必填）</label>
+            <input name="room" placeholder="例如 403" />
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div>
+            <label>ご契約者様氏名(法人名)（必填）</label>
+            <input id="rname" placeholder="例如：山田 太郎 / 株式会社〇〇" />
+          </div>
+          <div>
+            <label>フリガナ（必填）</label>
+            <input id="rfurigana" placeholder="例如：ヤマダ タロウ" />
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div>
+            <label>電話番号（必填）</label>
+            <input id="rtel" placeholder="例如：090-xxxx-xxxx" />
+          </div>
+          <div>
+            <label>メールアドレス（必填）</label>
+            <input id="remail" type="email" placeholder="例如：example@mail.com" />
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div>
+            <label>折返し希望（必填）</label>
+            <select id="rcallback">
+              <option value="メール優先">メール優先</option>
+              <option value="電話優先">電話優先</option>
+            </select>
+          </div>
+          <div>
+            <label>緊急度（必填）</label>
+            <select id="rlevel">
+              <option value="一般">一般</option>
+              <option value="緊急">緊急（漏水/停電/ドアロック不具合 等）</option>
+            </select>
+          </div>
+        </div>
+
+        <h2>故障内容</h2>
+        <div class="grid two">
+          <div>
+            <label>故障カテゴリ（必填）</label>
+            <select id="rcat">
+              <option value="空調">空調</option>
+              <option value="給湯">給湯</option>
+              <option value="電気/照明">電気/照明</option>
+              <option value="ドア/鍵">ドア/鍵</option>
+              <option value="水回り">水回り</option>
+              <option value="ネット回線">ネット回線</option>
+              <option value="家具/設備">家具/設備</option>
+              <option value="その他">その他</option>
+            </select>
+          </div>
+          <div>
+            <label>発生日時（可选）</label>
+            <input id="rwhen" placeholder="例如：本日朝 / 昨夜 など" />
+          </div>
+        </div>
+
+        <div>
+          <label>故障の詳細（必填）</label>
+          <textarea id="rdesc" placeholder="例如：エアコンが冷えない、給湯器が点火しない…"></textarea>
+        </div>
+
+        <div>
+          <label>立ち入り可否 / 希望時間帯（可选）</label>
+          <textarea id="rtime" placeholder="例如：平日18時以降なら在宅、事前連絡希望 など"></textarea>
+        </div>
+
+        <div>
+          <label>ご意見・ご質問（可选）</label>
+          <textarea id="rcomment" placeholder="补充说明"></textarea>
+        </div>
+
+        <h2>写真（可选）</h2>
+        <div>
+          <label>故障现场照片（1张，JPG/PNG）</label>
+          <input id="rphoto" type="file" accept="image/*" />
+          <div class="small">会作为邮件附件一起发送（将自动压缩为 JPEG）。</div>
+        </div>
+
+        <button class="btn blue" type="submit">提交并发送PDF到公司邮箱</button>
+        <div class="small" data-status></div>
+      </form>
+
+      <hr />
+      <div class="small">
+        说明：本方案为纯静态网页，无后端存储。提交后会生成 PDF 并邮件发送。<br/>
+        如果你后续想支持“上传照片/视频”，可以再升级为后端或对象存储方案。
+      </div>
+    </div>
+
+    <div class="footer">© 房间服务</div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+  <script src="assets/app.js"></script>
+  <script>
+    bootCommon();
+
+    const defaultBukken = "（ここに物件名を設定）";
+    const bukkenEl = document.getElementById("rbukken");
+    if (!bukkenEl.value) bukkenEl.value = defaultBukken;
+
+    document.getElementById("repairForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      handleSubmit({
+        formId: "repairForm",
+        type: "設備故障連絡",
+        docTitle: "ansin設備故障の連絡がありました（入居者）",
+        filenamePrefix: "ansin_設備故障通知",
+        fieldMap: [
+          { label: "ID", sel: 'input[name="room"]', required: true, transform: (v)=> makeNoticeId(v) },
+
+          { label: "物件名", sel: "#rbukken", required: true },
+          { label: "号室", sel: 'input[name="room"]', required: true },
+
+          { label: "ご契約者様氏名(法人名)", sel: "#rname", required: true },
+          { label: "フリガナ", sel: "#rfurigana", required: true },
+
+          { label: "電話番号", sel: "#rtel", required: true },
+          { label: "メールアドレス", sel: "#remail", required: true },
+
+          { label: "折返し希望", sel: "#rcallback", required: true },
+          { label: "緊急度", sel: "#rlevel", required: true },
+
+          { label: "故障カテゴリ", sel: "#rcat", required: true },
+          { label: "発生日時", sel: "#rwhen", required: false },
+
+          { label: "故障の詳細", sel: "#rdesc", required: true },
+          { label: "立ち入り可否/希望時間帯", sel: "#rtime", required: false },
+
+          { label: "ご意見・ご質問", sel: "#rcomment", required: false }
+        ],
+        extraParamsBuilder: async (form) => {
+          const input = form.querySelector("#rphoto");
+          const file = input && input.files && input.files[0] ? input.files[0] : null;
+          if (!file) return {}; // 没选照片就不附加
+
+          // 转 JPEG dataURL（模板固定 image/jpeg 更稳）
+          const jpegDataUrl = await imageFileToJpegDataUrl(file, 1600, 0.85);
+
+          return {
+            // 需要你在 EmailJS Template 增加第二个 Variable Attachment：
+            // Parameter name: photo_content
+            // Filename: {{photo_filename}}
+            // Content-Type: image/jpeg
+            photo_content: jpegDataUrl,
+            photo_filename: `photo_room_${escapeText(form.querySelector('input[name="room"]').value)}_${Date.now()}.jpg`
+          };
+        }
+      });});
+  </script>
+</body>
+</html>
